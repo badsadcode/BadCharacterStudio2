@@ -247,7 +247,7 @@ export const BACK_ITEMS: ItemDef[] = [
     tags: ['sheath', 'knight', 'blade'],
     build: (k0) => {
       // hilt over the right shoulder, tip by the left hip
-      const k = sub(k0, [0, 0, 35], [0.2, 0.26, 0.045]);
+      const k = sub(k0, [0, 0, -25], [0.13, 0.22, 0.045]);
       k.box([0.105, 0.9, 0.028], { at: [0, -0.5, 0] });
       k.extrude([[-0.0525, 0], [0.0525, 0], [0, -0.12]], 0.028, { at: [0, -0.95, 0] });
       k.box([0.115, 0.07, 0.036], { color: 'metal', kind: 'metal', at: [0, -0.08, 0] });
@@ -257,7 +257,7 @@ export const BACK_ITEMS: ItemDef[] = [
       k.box([0.34, 0.03, 0.03], { color: 'blade', kind: 'metal', at: [0, -0.02, 0] });
       k.cyl(0.017, 0.019, 0.3, { color: 'grip', at: [0, 0.14, 0], seg: 8 });
       k.sphere(0.034, { color: 'metal', kind: 'metal', at: [0, 0.31, 0], seg: 8 });
-      k0.box([0.04, 0.56, 0.012], { color: 'grip', at: [0.0, -0.04, 0.0], rot: [0, 0, -35] });
+      k0.box([0.04, 0.56, 0.012], { color: 'grip', at: [0.0, -0.04, 0.0], rot: [0, 0, 35] });
     },
   },
   {

@@ -97,3 +97,23 @@ Object.assign((window as any).dbg, {
     return Object.keys(built.attachments).length;
   },
 });
+
+/** several different characters side by side: lineup([{outfit:[{id:'tshirt'}]}, ...], 0.9, 'idle', 0) */
+(window as any).dbg.lineup = (specs: any[], spacing = 0.9, clip = '', t = 0, rotY = 0) => {
+  (window as any).dbg.strip('idle', 0);
+  scene.remove(built.root);
+  specs.forEach((sp, i) => {
+    const b = buildCharacter(normalizeSpec(sp));
+    if (clip) {
+      const def = CLIP_BY_ID[clip];
+      const pose = { ...def.build(b.metrics)(t) };
+      if (def.loop) pose.root = [0, 0, 0];
+      applySolved(solvePose(pose, b.metrics, b.rig, b.grip), b.rig);
+    }
+    b.root.position.x = (i - (specs.length - 1) / 2) * spacing;
+    b.root.rotation.y = rotY;
+    scene.add(b.root);
+    strip.push(b);
+  });
+  return specs.length;
+};

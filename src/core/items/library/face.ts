@@ -4,24 +4,31 @@
  * centre is at HC (behind and slightly above the origin), ears at x ≈ ±1.
  */
 import type { ItemDef, Kit, PartOpts, V3 } from '../kit';
-import { shell, P2 } from './_shared';
+import { shell, P2, onFace, FACE_SKULL } from './_shared';
 
 /** skull centre in face space */
-const HC: V3 = [0, 0.125, -1.2];
-const ZS = 1.2;
+const HC: V3 = FACE_SKULL.centre;
+const ZS = FACE_SKULL.zs;
 const EYE = 0.41;
 
 /** strap / band running right round the head at face-space height y */
 const strap = (k: Kit, y: number, h: number, o: PartOpts & { r?: number; tilt?: number } = {}) => {
   const r = o.r ?? 1.12;
-  return k.lathe([[r - 0.05, -h / 2], [r, -h / 2], [r, h / 2], [r - 0.05, h / 2]], { seg: 14, at: [HC[0], y, HC[2] - 0.06], scale: [1, 1, ZS], rot: [0, 0, o.tilt ?? 0], ...o });
+  return k.lathe([[r - 0.05, -h / 2], [r, -h / 2], [r, h / 2], [r - 0.05, h / 2]], { seg: 14, at: [HC[0], y, HC[2]], scale: [1, 1, ZS], rot: [0, 0, o.tilt ?? 0], ...o });
 };
 /** spectacle arms from the frame back over the ears */
 const temples = (k: Kit, x: number, y: number, z: number, o: PartOpts = {}) =>
-  k.both((s) => k.tube([[s * x, y, z], [s * 1.08, y + 0.02, -0.5], [s * 1.1, y, -1.15], [s * 1.06, y - 0.2, -1.32]], 0.03, { seg: 6, ...o }));
+  k.both((s) => k.tube([[s * x, y, z], [s * 1.1, y + 0.02, -0.55], [s * 1.2, y, -1.3], [s * 1.16, y - 0.22, -1.5]], 0.03, { seg: 6, ...o }));
 /** front-of-face shell (a wedge of a lathe around the skull centre); profile is [radius, y] in skull space */
 const facePlate = (k: Kit, profile: P2[], half: number, o: PartOpts = {}) =>
   shell(k, profile, { openAt: 180, open: 180 - half, at: HC, scale: [1, 1, ZS], seg: 20, ...o });
+
+/**
+ * Front-of-face silhouette as a lathe profile ([radius, y] about the skull centre, before the onFace stretch):
+ * chin, mouth, nose tip, brow, forehead. Slice it by height for partial masks.
+ */
+const FACE_PROFILE: P2[] = [[0.9, -1.6], [1.0, -1.35], [1.06, -1.13], [1.11, -0.9], [1.17, -0.68], [1.17, -0.46], [1.1, -0.24], [1.07, 0.0], [1.05, 0.43], [0.98, 0.66], [0.85, 0.85]];
+const faceSlice = (y0: number, y1: number) => FACE_PROFILE.filter(([, y]) => y >= y0 && y <= y1);
 
 export const FACE_ITEMS: ItemDef[] = [
   {
@@ -129,8 +136,9 @@ export const FACE_ITEMS: ItemDef[] = [
     slot: 'face',
     colors: { primary: '#4a3a2c', metal: '#8f8a7a', glass: '#b3261e', strap: '#2a2018' },
     tags: ['mask', 'plague', 'creepy', 'full-face'],
-    build: (k) => {
-      facePlate(k, [[0.62, -1.72], [0.98, -1.1], [1.1, -0.3], [1.1, 0.35], [0.98, 0.78]], 62);
+    build: (k0) => {
+      const k = onFace(k0);
+      facePlate(k, faceSlice(-1.6, 0.7), 60);
       // long curved beak
       k.tube([[0, -0.3, 0.0], [0, -0.42, 0.6], [0, -0.7, 1.25], [0, -1.15, 1.8]], [0.5, 0.4, 0.24, 0.05], { seg: 10 });
       k.tube([[0, -0.52, 0.25], [0, -0.74, 0.9], [0, -1.1, 1.55]], 0.03, { color: 'strap', seg: 5 });
@@ -148,11 +156,12 @@ export const FACE_ITEMS: ItemDef[] = [
     slot: 'face',
     colors: { primary: '#2f3338', metal: '#6f7680', glass: '#c9d94a', strap: '#1c1e22' },
     tags: ['mask', 'modern', 'apocalypse', 'military', 'full-face'],
-    build: (k) => {
-      facePlate(k, [[0.62, -1.72], [0.98, -1.1], [1.1, -0.3], [1.1, 0.35], [0.98, 0.78]], 62);
+    build: (k0) => {
+      const k = onFace(k0);
+      facePlate(k, faceSlice(-1.6, 0.7), 60);
       // snout + filter canister
-      k.sphere(0.5, { at: [0, -0.72, 0.1], scale: [1, 1.05, 0.8], seg: 10 });
-      k.cyl(0.26, 0.3, 0.2, { color: 'metal', kind: 'metal', at: [0, -0.74, 0.5], rot: [90, 0, 0], seg: 10 });
+      k.sphere(0.5, { at: [0, -0.72, 0.16], scale: [1, 1.05, 0.8], seg: 10 });
+      k.cyl(0.26, 0.3, 0.2, { color: 'metal', kind: 'metal', at: [0, -0.74, 0.56], rot: [90, 0, 0], seg: 10 });
       k.cyl(0.36, 0.36, 0.34, { color: 'metal', kind: 'metal', shade: -0.3, at: [-0.55, -1.0, 0.25], rot: [90, -50, 0], seg: 10 });
       k.cyl(0.3, 0.3, 0.04, { color: 'primary', at: [-0.7, -1.0, 0.37], rot: [90, -50, 0], seg: 10 });
       k.both((s) => {
@@ -160,7 +169,7 @@ export const FACE_ITEMS: ItemDef[] = [
         k.cyl(0.24, 0.24, 0.03, { color: 'glass', kind: 'glow', at: [s * 0.46, 0.02, 0.16], rot: [90, s * 14, 0], seg: 10, shade: -0.3 });
       });
       strap(k, 0.1, 0.14, { color: 'strap', r: 1.14 });
-      strap(k, -0.9, 0.12, { color: 'strap', r: 1.02 });
+      
     },
   },
   {
@@ -170,15 +179,16 @@ export const FACE_ITEMS: ItemDef[] = [
     slot: 'face',
     colors: { primary: '#ece6d6', accent: '#b3261e', dark: '#14161a', strap: '#2a2018' },
     tags: ['mask', 'horror', 'slasher', 'full-face'],
-    build: (k) => {
-      facePlate(k, [[0.6, -1.68], [0.95, -1.15], [1.1, -0.3], [1.1, 0.4], [0.95, 0.85], [0.7, 1.05]], 56);
+    build: (k0) => {
+      const k = onFace(k0);
+      facePlate(k, faceSlice(-1.6, 0.9), 54);
       k.both((s) => {
-        k.sphere(0.2, { color: 'dark', at: [s * 0.42, 0.0, 0.07], scale: [1.2, 0.85, 0.3], seg: 8 });
-        for (let i = 0; i < 3; i++) k.sphere(0.055, { color: 'dark', at: [s * (0.28 + i * 0.12), -0.75 - i * 0.2, 0.09 - i * 0.07], scale: [1, 1, 0.4], seg: 5 });
-        k.box([0.1, 0.3, 0.03], { color: 'accent', at: [s * 0.62, -0.5, -0.02], rot: [0, s * 30, s * 24] });
+        k.sphere(0.2, { color: 'dark', at: [s * 0.42, 0.0, 0.06], scale: [1.2, 0.85, 0.3], seg: 8 });
+        for (let i = 0; i < 3; i++) k.sphere(0.055, { color: 'dark', at: [s * (0.28 + i * 0.12), -0.75 - i * 0.2, 0.17 - i * 0.1], scale: [1, 1, 0.4], seg: 5 });
+        k.box([0.1, 0.3, 0.03], { color: 'accent', at: [s * 0.62, -0.5, 0.06], rot: [0, s * 30, s * 24] });
       });
       k.extrude([[-0.1, 0], [0.1, 0], [0, -0.32]], 0.03, { color: 'accent', at: [0, 0.72, 0.03], rot: [-12, 0, 0] });
-      for (let i = 0; i < 2; i++) k.sphere(0.05, { color: 'dark', at: [0, -0.5 - i * 0.2, 0.17], scale: [1, 1, 0.4], seg: 5 });
+      for (let i = 0; i < 2; i++) k.sphere(0.05, { color: 'dark', at: [0, -0.5 - i * 0.2, 0.25], scale: [1, 1, 0.4], seg: 5 });
       strap(k, 0.2, 0.12, { color: 'strap', r: 1.14 });
     },
   },
@@ -189,13 +199,15 @@ export const FACE_ITEMS: ItemDef[] = [
     slot: 'face',
     colors: { primary: '#b3261e', accent: '#f1e6cf' },
     tags: ['mask', 'cloth', 'western', 'outlaw'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onFace(k0);
       // wraps the head from the nose down, hanging to a point under the chin
-      k.lathe([[0.72, -1.55], [1.0, -1.05], [1.12, -0.42], [1.1, -0.3]], { seg: 14, at: [HC[0], HC[1], HC[2] - 0.05], scale: [1, 1, ZS] });
-      k.extrude([[-0.75, 0], [0.75, 0], [0, -0.95]], 0.05, { at: [0, -1.25, 0.0], rot: [14, 0, 0] });
-      k.sphere(0.14, { at: [0.2, -0.5, -2.62], seg: 6, shade: -0.15 });
-      k.box([0.18, 0.5, 0.04], { at: [0.34, -0.85, -2.66], rot: [10, 0, 18] });
-      for (const x of [-0.5, 0, 0.5]) k.sphere(0.06, { color: 'accent', at: [x, -0.85, 0.14 - Math.abs(x) * 0.34], scale: [1, 1, 0.4], seg: 5 });
+      // its own ellipse: round the nose at the front, round the nape at the back
+      k.lathe([[0.82, -1.62], [0.95, -1.35], [1.02, -1.13], [1.07, -0.9], [1.12, -0.68], [1.12, -0.5], [1.08, -0.42]], { seg: 14, at: [HC[0], HC[1], -1.13], scale: [1, 1, 1.2] });
+      k.extrude([[-0.75, 0], [0.75, 0], [0, -0.95]], 0.05, { at: [0, -1.3, 0.02], rot: [18, 0, 0] });
+      k.sphere(0.14, { at: [0.2, -0.5, -2.5], seg: 6, shade: -0.15 });
+      k.box([0.18, 0.5, 0.04], { at: [0.34, -0.85, -2.55], rot: [10, 0, 18] });
+      for (const x of [-0.5, 0, 0.5]) k.sphere(0.06, { color: 'accent', at: [x, -0.9, 0.2 - Math.abs(x) * 0.36], scale: [1, 1, 0.4], seg: 5 });
     },
   },
   {
@@ -206,10 +218,10 @@ export const FACE_ITEMS: ItemDef[] = [
     colors: { glow: '#ff3d6e', frame: '#22262c' },
     tags: ['eyewear', 'sci-fi', 'cyberpunk', 'glow'],
     build: (k) => {
-      k.tube([[-1.08, 0, -0.75], [-0.92, 0, -0.1], [-0.5, 0, 0.12], [0, 0, 0.2], [0.5, 0, 0.12], [0.92, 0, -0.1], [1.08, 0, -0.75]], 0.1, { color: 'glow', kind: 'glow', seg: 6, scale: [1, 1.5, 1] });
+      k.tube([[-1.12, 0, -0.95], [-0.95, 0, -0.1], [-0.5, 0, 0.12], [0, 0, 0.2], [0.5, 0, 0.12], [0.95, 0, -0.1], [1.12, 0, -0.95]], 0.1, { color: 'glow', kind: 'glow', seg: 6, scale: [1, 1.5, 1] });
       for (const y of [0.17, -0.17])
-        k.tube([[-1.1, y, -0.75], [-0.94, y, -0.08], [-0.5, y, 0.15], [0, y, 0.23], [0.5, y, 0.15], [0.94, y, -0.08], [1.1, y, -0.75]], 0.04, { color: 'frame', seg: 5 });
-      k.both((s) => k.box([0.12, 0.42, 0.7], { color: 'frame', at: [s * 1.1, 0, -0.95] }));
+        k.tube([[-1.14, y, -0.95], [-0.97, y, -0.08], [-0.5, y, 0.15], [0, y, 0.23], [0.5, y, 0.15], [0.97, y, -0.08], [1.14, y, -0.95]], 0.04, { color: 'frame', seg: 5 });
+      k.both((s) => k.box([0.12, 0.42, 0.7], { color: 'frame', at: [s * 1.16, 0, -1.2] }));
     },
   },
   {
@@ -219,7 +231,8 @@ export const FACE_ITEMS: ItemDef[] = [
     slot: 'face',
     colors: { primary: '#e0261e' },
     tags: ['fun', 'clown', 'costume'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onFace(k0);
       k.sphere(0.21, { at: [0, -0.4, 0.2], seg: 10 });
       k.sphere(0.05, { color: '#ffffff', at: [0.07, -0.32, 0.37], seg: 5 });
     },
@@ -231,7 +244,8 @@ export const FACE_ITEMS: ItemDef[] = [
     slot: 'face',
     colors: { primary: '#3a2a1e' },
     tags: ['fun', 'disguise', 'gentleman'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onFace(k0);
       k.both((s) => k.tube([[0, -0.62, 0.14], [s * 0.2, -0.66, 0.13], [s * 0.42, -0.7, 0.04], [s * 0.6, -0.6, -0.06], [s * 0.66, -0.46, -0.1]], [0.085, 0.09, 0.07, 0.04, 0.012], { seg: 8 }));
     },
   },
@@ -243,7 +257,8 @@ export const FACE_ITEMS: ItemDef[] = [
     alt: { hand_r: { pos: [0.3, 0.7, -0.55], rot: [0, 90, 0] } },
     colors: { wood: '#5a3a26', accent: '#1c1c20', glow: '#ff9a2e' },
     tags: ['prop', 'gentleman', 'detective', 'sailor'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onFace(k0);
       k.tube([[0.18, -0.86, 0.0], [0.26, -0.9, 0.3], [0.34, -1.06, 0.6], [0.38, -1.1, 0.74]], [0.035, 0.04, 0.05, 0.06], { color: 'accent', seg: 6 });
       k.cyl(0.15, 0.11, 0.3, { color: 'wood', at: [0.4, -0.98, 0.84], seg: 8 });
       k.cyl(0.11, 0.11, 0.02, { color: 'glow', kind: 'glow', at: [0.4, -0.83, 0.84], seg: 8 });
@@ -257,7 +272,8 @@ export const FACE_ITEMS: ItemDef[] = [
     alt: { hand_r: { pos: [0.3, 0.8, -0.3], rot: [0, 90, 0] } },
     colors: { primary: '#6b4226', band: '#c9a13b', glow: '#ff5a1e', ash: '#b9b9b9' },
     tags: ['prop', 'boss', 'soldier'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onFace(k0);
       const r: V3 = [78, 0, -18];
       k.cyl(0.075, 0.065, 0.7, { at: [-0.3, -0.92, 0.36], rot: r, seg: 7 });
       k.cyl(0.08, 0.08, 0.1, { color: 'band', at: [-0.26, -0.9, 0.22], rot: r, seg: 7 });

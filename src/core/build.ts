@@ -13,7 +13,8 @@ import { getAsset } from './assets';
 import { buildHair } from './hair';
 import { GARMENT_BY_ID, GarmentCtx } from './garments';
 import { bodyData } from './mh/data';
-import { sculptBody, buildSculptBody } from './mh/sculpt';
+import { sculptBody, buildSculptBody, Geo } from './mh/sculpt';
+import { SurfaceGarment } from './mh/surface';
 
 export interface BuiltCharacter {
   spec: CharacterSpec;
@@ -60,11 +61,53 @@ export function buildCharacter(spec: CharacterSpec): BuiltCharacter {
     root.add(mesh);
     mesh.bind(rig.skeleton, new THREE.Matrix4());
     meshes.push(mesh);
+    return mesh;
   };
+
+  const seen = new Set<string>();
+  /** > 0 where a garment safely covers the skin (sculpted body only) */
+  const hidden = sculpt ? new Float32Array(sculpt.data.vertexCount).fill(-1) : null;
+  const worn: { def: (typeof GARMENT_BY_ID)[string]; ctx: GarmentCtx; mb: MeshBuilder }[] = [];
+  for (const inst of spec.outfit) {
+    const def = GARMENT_BY_ID[inst.id];
+    if (!def || seen.has(inst.id)) continue;
+    seen.add(inst.id);
+    const mb = new MeshBuilder();
+    const ctx = new GarmentCtx(mb, P, M, spec, { ...def.colors, ...(inst.colors ?? {}) });
+    if (sculpt) ctx.surface = new SurfaceGarment(sculpt, P);
+    def.build(ctx);
+    worn.push({ def, ctx, mb });
+  }
+  // all pieces of all garments, outermost first, so every layer knows what
+  // is hidden underneath thicker cloth
+  const covered = sculpt ? new Float32Array(sculpt.data.vertexCount).fill(-1) : null;
+  const geos = new Map<GarmentCtx, Geo>();
+  worn
+    .flatMap((w) => (w.ctx.surface ? w.ctx.surface.list().map((p) => ({ ...p, ctx: w.ctx })) : []))
+    .sort((a, b) => b.off - a.off)
+    .forEach(({ piece, ctx }) => {
+      if (!geos.has(ctx)) geos.set(ctx, new Geo());
+      ctx.surface!.build(geos.get(ctx)!, rig.index, piece, covered!);
+    });
+  for (const { def, ctx, mb } of worn) {
+    const mat = { roughness: def.material?.roughness ?? 0.85, metalness: def.material?.metalness ?? 0 };
+    if (ctx.surface) {
+      const geo = geos.get(ctx);
+      for (let v = 0; v < hidden!.length; v++) hidden![v] = Math.max(hidden![v], ctx.surface.hide[v]);
+      if (geo?.count) {
+        const mesh = addGeometry(`Garment_${def.id}`, geo.build(spec.style.faceted), mat);
+        if (ctx.surface.doubleSided) (mesh.material as THREE.Material).side = THREE.DoubleSide;
+      }
+      // buckles, hoods ... stay lofted detail pieces
+      addMesh(`Garment_${def.id}_detail`, mb, mat);
+    } else {
+      addMesh(`Garment_${def.id}`, mb, mat);
+    }
+  }
 
   const skinMat = { roughness: spec.colors.roughness, metalness: spec.colors.metalness };
   if (sculpt) {
-    addGeometry('Body', buildSculptBody(sculpt, spec, rig.index), skinMat);
+    addGeometry('Body', buildSculptBody(sculpt, spec, rig.index, hidden!), skinMat);
   } else {
     const body = new MeshBuilder();
     buildBodyMesh(body, P, M, spec);
@@ -74,16 +117,6 @@ export function buildCharacter(spec: CharacterSpec): BuiltCharacter {
   const hair = new MeshBuilder();
   buildHair(hair, P, M, spec);
   addMesh('Hair', hair, { roughness: 0.7, metalness: 0 });
-
-  const seen = new Set<string>();
-  for (const inst of spec.outfit) {
-    const def = GARMENT_BY_ID[inst.id];
-    if (!def || seen.has(inst.id)) continue;
-    seen.add(inst.id);
-    const mb = new MeshBuilder();
-    def.build(new GarmentCtx(mb, P, M, spec, { ...def.colors, ...(inst.colors ?? {}) }));
-    addMesh(`Garment_${def.id}`, mb, { roughness: def.material?.roughness ?? 0.85, metalness: def.material?.metalness ?? 0 });
-  }
 
   // ------------------------------------------------- slots + attachments
   const slots = buildSlots(M, P, rig);

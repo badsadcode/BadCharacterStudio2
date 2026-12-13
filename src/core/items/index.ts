@@ -8,6 +8,8 @@ import { TOOL_ITEMS } from './library/tools';
 import { HEADWEAR_ITEMS } from './library/headwear';
 import { FACE_ITEMS } from './library/face';
 import { BACK_ITEMS } from './library/back';
+import { BELT_ITEMS } from './library/belt';
+import { ARMOR_ITEMS } from './library/armor';
 
 /** The whole attachment library. New library files register here. */
 export const ITEMS: ItemDef[] = [
@@ -19,6 +21,8 @@ export const ITEMS: ItemDef[] = [
   ...HEADWEAR_ITEMS,
   ...FACE_ITEMS,
   ...BACK_ITEMS,
+  ...BELT_ITEMS,
+  ...ARMOR_ITEMS,
 ];
 
 export const ITEM_BY_ID: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

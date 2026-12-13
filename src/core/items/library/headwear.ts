@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import type { ItemDef, Kit, PartOpts, V3 } from '../kit';
-import { shell, ShellOpts, P2 } from './_shared';
+import { shell, ShellOpts, P2, onHead } from './_shared';
 
 /** skull is deeper than it is wide */
 const ZS = 1.2;
@@ -88,7 +88,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#2f5fa8', visor: '#1f3f73', accent: '#f1f3f5' },
     tags: ['hat', 'modern', 'casual', 'sport'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       dome(k, 0.42, { g: 0.07 });
       band(k, 0.42, 0.52, 1.1, { shade: -0.15, thick: 0.1 });
       // visor
@@ -104,7 +105,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#c2452f', band: '#8f2f20', pom: '#f1e6cf' },
     tags: ['hat', 'casual', 'winter'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       dome(k, 0.3, { g: 0.13 });
       band(k, 0.22, 0.56, 1.2, { color: 'band', thick: 0.14 });
       k.sphere(0.24, { color: 'pom', at: [0, 1.52, Z0], seg: 8 });
@@ -117,7 +119,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#22232a', band: '#8a2f2f' },
     tags: ['hat', 'formal', 'gentleman', 'magician'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       brim(k, 0.9, 1.6, 0.56, { droop: -0.04 });
       k.lathe([[1.06, 0.52], [1.04, 1.4], [1.12, 2.15], [0, 2.15]], { seg: 16, at: at0, scale: fit });
       band(k, 0.58, 0.86, 1.09, { color: 'band', thick: 0.1 });
@@ -130,7 +133,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#8a6238', band: '#3b2a20', accent: '#c9a13b' },
     tags: ['hat', 'western'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       // crown with a pinched top
       k.lathe([[1.07, 0.5], [1.04, 1.2], [0.92, 1.68], [0.6, 1.74], [0.3, 1.6], [0, 1.56]], { seg: 14, at: at0, scale: [0.98, 1, ZS] });
       band(k, 0.56, 0.74, 1.1, { color: 'band', thick: 0.1 });
@@ -146,7 +150,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#dcc27a', band: '#b3261e' },
     tags: ['hat', 'farm', 'summer', 'pirate'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.lathe([[1.08, 0.5], [1.06, 1.0], [0.9, 1.38], [0.5, 1.52], [0, 1.55]], { seg: 14, at: at0, scale: fit });
       brim(k, 0.95, 2.15, 0.56, { droop: 0.1, thick: 0.06 });
       band(k, 0.58, 0.8, 1.11, { color: 'band', thick: 0.1 });
@@ -159,7 +164,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#c9ad6a', accent: '#6b4a2e' },
     tags: ['hat', 'farm', 'eastern', 'ronin'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.lathe([[0.2, 0.45], [2.2, 0.38], [2.2, 0.44], [0.06, 1.72], [0, 1.74]], { seg: 16, at: [0, 0.12, Z0], scale: [1, 1, 1.06] });
       k.cyl(0.1, 0.16, 0.12, { color: 'accent', at: [0, 1.86, Z0], seg: 6 });
       for (let i = 0; i < 2; i++) k.torus(0.75 + i * 0.7, 0.03, { color: 'accent', at: [0, 1.41 - i * 0.43, Z0], seg: 8, scale: [1, 1, 1.06] });
@@ -172,7 +178,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { metal: '#e0b43c', gem: '#c0263a', gem2: '#2e86de' },
     tags: ['royal', 'king', 'queen'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.lathe([[0.98, 0.62], [1.07, 0.62], [1.1, 1.0], [1.02, 1.0], [0.98, 0.62]], { color: 'metal', kind: 'metal', seg: 16, at: at0, scale: fit });
       band(k, 0.62, 0.72, 1.11, { color: 'metal', kind: 'metal', shade: 0.2, thick: 0.1 });
       for (let i = 0; i < 8; i++) {
@@ -190,7 +197,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { metal: '#dfe3e8', gem: '#7ad7f0' },
     tags: ['royal', 'princess', 'jewellery'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       // arc from ear to ear over the front of the head
       k.tube([[-1.22, 0.2, 0.1], [-1.13, 0.84, 0.5], [-0.64, 1.25, 0.86], [0, 1.36, 1.0], [0.64, 1.25, 0.86], [1.13, 0.84, 0.5], [1.22, 0.2, 0.1]], 0.055, { color: 'metal', kind: 'metal', seg: 8 });
       k.cone(0.17, 0.46, { color: 'metal', kind: 'metal', at: [0, 1.36, 1.02], rot: [28, 0, 0], seg: 4, scale: [1, 1, 0.3] });
@@ -205,7 +213,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { metal: '#8f96a0', accent: '#c9a13b', horn: '#efe6d0' },
     tags: ['helmet', 'viking', 'barbarian'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       dome(k, 0.42, { color: 'metal', kind: 'metal', g: 0.1 });
       band(k, 0.36, 0.58, 1.17, { color: 'accent', kind: 'metal', thick: 0.12 });
       // crest strap + nasal
@@ -224,7 +233,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { metal: '#a3a9b3', accent: '#c9a13b', dark: '#14161a' },
     tags: ['helmet', 'knight', 'crusader', 'full-face'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.lathe([[1.24, -1.62], [1.3, -0.3], [1.28, 0.75], [1.16, 1.25], [0.6, 1.5], [0, 1.54]], { color: 'metal', kind: 'metal', seg: 14, at: at0, scale: [1, 1, 1.14] });
       k.cyl(1.27, 1.27, 0.08, { color: 'metal', kind: 'metal', shade: -0.4, at: [0, -1.62, Z0], scale: [1, 1, 1.14], seg: 14 });
       // cross-shaped face reinforcement
@@ -244,7 +254,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { metal: '#9aa1ab', accent: '#6f7680' },
     tags: ['helmet', 'knight', 'soldier', 'open-face'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       dome(k, 0.38, { color: 'metal', kind: 'metal', g: 0.11 });
       // sides and back come down to the jaw, open T-shaped face
       shell(k, [[1.16, -1.25], [1.2, -0.4], [1.15, 0.42]], { color: 'metal', kind: 'metal', open: 42, at: at0, scale: fit });
@@ -261,7 +272,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { metal: '#8f96a0', strap: '#4a3321' },
     tags: ['helmet', 'soldier', 'guard'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       dome(k, 0.45, { color: 'metal', kind: 'metal', g: 0.1 });
       brim(k, 1.0, 1.85, 0.56, { color: 'metal', kind: 'metal', droop: 0.34, thick: 0.06 });
       band(k, 0.5, 0.62, 1.16, { color: 'metal', kind: 'metal', shade: -0.3, thick: 0.1 });
@@ -275,7 +287,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#3d4a3a', trim: '#2a3328' },
     tags: ['cloth', 'rogue', 'ranger', 'cloak'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       // peaked top, closed all round above the brow
       k.lathe([[1.2, 0.5], [1.14, 0.9], [0.88, 1.28], [0.45, 1.5], [0, 1.56]], { seg: 14, at: [0, 0, -0.1], scale: [1, 1, 1.24] });
       // sides and back fall to the shoulders, open at the face
@@ -292,7 +305,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#b3261e', accent: '#f1e6cf' },
     tags: ['cloth', 'pirate', 'biker'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       dome(k, 0.5, { g: 0.1 });
       band(k, 0.44, 0.66, 1.2, { shade: -0.15, thick: 0.1 });
       // knot and tails at the back-right
@@ -309,7 +323,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#c0263a', accent: '#dfe3e8' },
     tags: ['cloth', 'ninja', 'martial', 'sport'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       band(k, 0.5, 0.76, 1.18, { thick: 0.16 });
       k.box([0.5, 0.2, 0.04], { color: 'accent', kind: 'metal', at: [0, 0.63, 1.18 * ZS + Z0 - 0.01] });
       k.sphere(0.13, { at: [0, 0.62, -1.52], seg: 6, shade: -0.15 });
@@ -324,7 +339,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#2a2422', trim: '#c9a13b', feather: '#f1e6cf' },
     tags: ['hat', 'pirate', 'captain', 'colonial'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.lathe([[1.08, 0.5], [1.05, 1.0], [0.85, 1.36], [0.4, 1.5], [0, 1.52]], { seg: 14, at: at0, scale: fit });
       // brim turned up on three sides, corners at the front and both rear quarters
       curlBrim(k, 0.95, 2.25, 0.54, 1.0, { at: at0, scale: [1, 1, 1.1] }, 3);
@@ -339,7 +355,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#f4f1ea' },
     tags: ['hat', 'cook', 'kitchen'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.lathe([[1.08, 0.5], [1.07, 1.35], [0, 1.35]], { seg: 14, at: at0, scale: fit, shade: -0.06 });
       k.sphere(1.0, { at: [0, 1.75, Z0], scale: [1.38, 0.62, 1.5], seg: 12 });
       for (let i = 0; i < 6; i++) k.sphere(0.5, { at: ring(0.9, i * 60 + 30, 1.72), scale: [1, 0.9, 1], seg: 6, shade: -0.03 });
@@ -352,7 +369,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#f2b81c', accent: '#22262c' },
     tags: ['helmet', 'modern', 'builder', 'safety'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       dome(k, 0.45, { g: 0.14 });
       brim(k, 1.0, 1.32, 0.5, { thick: 0.07 });
       // peak
@@ -369,7 +387,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#56613f', strap: '#2e2f26', accent: '#3d4530' },
     tags: ['helmet', 'modern', 'military', 'soldier'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       dome(k, 0.3, { g: 0.13 });
       // flared ear / nape protection, shorter over the brow
       shell(k, [[1.24, -0.3], [1.17, 0.32]], { open: 62, at: at0, scale: fit });
@@ -387,7 +406,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#eef0f3', glass: '#8fd0e8', accent: '#d8632e', metal: '#8f96a0' },
     tags: ['helmet', 'sci-fi', 'astronaut', 'full-face'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       const c: V3 = [0, -0.15, 0.05];
       const R = 1.75;
       const lat = (a0: number, a1: number, n: number, r = R): P2[] =>
@@ -414,7 +434,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#e3e6ea', accent: '#2b2f36', glow: '#4de3ff' },
     tags: ['helmet', 'sci-fi', 'soldier', 'full-face'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.lathe([[0.95, -1.7], [1.2, -1.3], [1.3, -0.3], [1.28, 0.6], [1.08, 1.2], [0.55, 1.45], [0, 1.5]], { seg: 14, at: at0, scale: [1, 1, 1.15] });
       k.cyl(0.96, 0.96, 0.08, { color: 'accent', at: [0, -1.7, Z0], scale: [1, 1, 1.15], seg: 14 });
       // wrap-around visor
@@ -434,7 +455,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#22262c', accent: '#d8324a', pad: '#3a3f47' },
     tags: ['modern', 'music', 'gamer', 'tech'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.tube([[-1.26, -0.1, 0], [-1.26, 0.85, 0], [-0.76, 1.46, 0], [0, 1.62, 0], [0.76, 1.46, 0], [1.26, 0.85, 0], [1.26, -0.1, 0]], 0.08, { seg: 8, scale: [1, 1, 2.2] });
       k.both((s) => {
         k.cyl(0.42, 0.46, 0.2, { color: 'pad', at: [s * 1.14, -0.3, 0], rot: [0, 0, 90], seg: 10 });
@@ -450,7 +472,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#3a3a40', inner: '#f2a7b8' },
     tags: ['cute', 'costume', 'animal'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.tube([[-1.2, 0.0, 0.05], [-1.2, 0.85, 0.1], [-0.72, 1.42, 0.15], [0, 1.58, 0.18], [0.72, 1.42, 0.15], [1.2, 0.85, 0.1], [1.2, 0.0, 0.05]], 0.065, { seg: 8 });
       k.both((s) => {
         k.cone(0.4, 0.78, { at: [s * 0.7, 1.36, 0.15], rot: [0, 0, s * -20], seg: 4, scale: [1, 1, 0.45] });
@@ -465,7 +488,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#f4f1ea', inner: '#f2a7b8' },
     tags: ['cute', 'costume', 'animal'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.tube([[-1.2, 0.0, 0.05], [-1.2, 0.85, 0.1], [-0.72, 1.42, 0.15], [0, 1.58, 0.18], [0.72, 1.42, 0.15], [1.2, 0.85, 0.1], [1.2, 0.0, 0.05]], 0.065, { seg: 8 });
       k.both((s) => {
         k.sphere(0.5, { at: [s * 0.52, 2.3, 0.15], rot: [0, 0, s * -10], scale: [0.5, 1.9, 0.26], seg: 8 });
@@ -481,7 +505,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     alt: { head_top: { pos: [0, -1.25, 0] } },
     colors: { glow: '#ffe27a' },
     tags: ['angel', 'holy', 'magic', 'glow'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.torus(0.82, 0.075, { color: 'glow', kind: 'glow', at: [0, 2.0, -0.05], rot: [-8, 0, 0], seg: 12 });
     },
   },
@@ -492,7 +517,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#2e86de', stripe: '#f2c81c', pom: '#f25c8a' },
     tags: ['hat', 'fun', 'birthday'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       const t: V3 = [0.12, 1.12, 0.18];
       const r: V3 = [8, 0, -10];
       k.cone(0.62, 1.5, { at: t, rot: r, seg: 10 });
@@ -509,7 +535,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#c0261e', fur: '#f4f1ea' },
     tags: ['hat', 'holiday', 'winter', 'fun'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.lathe([[1.08, 0.55], [1.02, 0.95], [0.78, 1.4], [0.5, 1.7], [0, 1.72]], { seg: 14, at: at0, scale: fit });
       // drooping tip
       k.tube([[0, 1.45, -0.05], [0.25, 1.85, -0.1], [0.85, 1.95, -0.15], [1.35, 1.55, -0.2], [1.5, 1.05, -0.2]], [0.52, 0.42, 0.3, 0.2, 0.1], { seg: 10 });
@@ -524,7 +551,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#3f7a3a', feather: '#c0261e', band: '#2b5228' },
     tags: ['hat', 'archer', 'ranger', 'bard'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.lathe([[1.08, 0.5], [1.03, 0.95], [0.75, 1.36], [0.3, 1.5], [0, 1.5]], { seg: 14, at: at0, scale: fit });
       // long pointed bill, folded-up back brim
       k.cyl(1.3, 1.3, 0.07, { at: [0, 0.52, 0.72], rot: [6, 180, 0], seg: 3, scale: [0.98, 1, 1.25] });
@@ -539,7 +567,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#e8dcc0', gem: '#2fae6b', accent: '#c9a13b' },
     tags: ['cloth', 'desert', 'merchant'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       k.sphere(1.0, { at: [0, 0.98, Z0], scale: [1.26, 0.72, 1.44], seg: 12 });
       k.torus(1.06, 0.2, { at: [0, 0.72, Z0], rot: [0, 0, 16], scale: [1, 1, ZS], seg: 9, shade: -0.06 });
       k.torus(1.0, 0.2, { at: [0, 0.98, Z0], rot: [0, 0, -18], scale: [1, 1, ZS], seg: 9, shade: -0.1 });
@@ -555,7 +584,8 @@ export const HEADWEAR_ITEMS: ItemDef[] = [
     slot: 'head',
     colors: { primary: '#6b4226', fur: '#e8dcc0', metal: '#aeb4bd', glass: '#f2b25c' },
     tags: ['hat', 'pilot', 'steampunk', 'goggles'],
-    build: (k) => {
+    build: (k0) => {
+      const k = onHead(k0);
       dome(k, 0.5, { g: 0.07 });
       // ear flaps + nape
       shell(k, [[1.07, -1.05], [1.13, -0.3], [1.1, 0.5]], { open: 68, at: at0, scale: fit });

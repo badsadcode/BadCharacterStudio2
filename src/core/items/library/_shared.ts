@@ -170,3 +170,50 @@ export function shell(k: Pick<Kit, 'add'>, profile: P2[], o: ShellOpts = {}) {
   );
   return k.add(g, o);
 }
+
+/* ---------------------------------------------------------- head fitting */
+
+/**
+ * A Kit view that bakes an axis-aligned stretch + offset into everything
+ * drawn through it (unlike `scale` on a part, this also stretches rotated
+ * parts correctly). Used to fit head items to the real head proportions.
+ */
+export function stretched(k: Kit, scale: V3, offset: V3 = [0, 0, 0]): Kit {
+  const A = new THREE.Matrix4().makeScale(scale[0], scale[1], scale[2]).setPosition(offset[0], offset[1], offset[2]);
+  const D = Math.PI / 180;
+  const view = Object.create(k) as Kit;
+  view.add = function (geo: THREE.BufferGeometry, o: PartOpts = {}) {
+    const sc = o.scale === undefined ? [1, 1, 1] : typeof o.scale === 'number' ? [o.scale, o.scale, o.scale] : o.scale;
+    const r = o.rot ?? [0, 0, 0];
+    const p = o.at ?? [0, 0, 0];
+    const M = new THREE.Matrix4().compose(
+      new THREE.Vector3(p[0], p[1], p[2]),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0] * D, r[1] * D, r[2] * D, 'XYZ')),
+      new THREE.Vector3(sc[0], sc[1], sc[2]),
+    );
+    const g = geo.clone();
+    if (!g.attributes.normal) g.computeVertexNormals();
+    g.applyMatrix4(M.premultiply(A));
+    g.normalizeNormals();
+    k.add(g, { color: o.color, kind: o.kind, shade: o.shade });
+    return this;
+  };
+  return view;
+}
+
+/**
+ * The nominal "unit head" documented in slots.ts (skull ±1 wide, ±1.2 deep,
+ * crown at 1.25, chin at -1.6) versus the head the character generator
+ * actually builds, measured in head-slot units: the real skull runs from
+ * z ≈ -1.5 to +1.27 and its crown is at y ≈ 1.4 (chin ≈ -1.78).
+ * Head items are AUTHORED for the nominal head and mapped through this fit,
+ * so if head proportions change again this is the one place to retune.
+ */
+export const HEAD_FIT = { sx: 1.03, sy: 1.12, sz: 1.11, oz: 0.03 };
+
+/** Draw in nominal unit-head space (slot `head`). */
+export const onHead = (k: Kit): Kit => stretched(k, [HEAD_FIT.sx, HEAD_FIT.sy, HEAD_FIT.sz], [0, 0, HEAD_FIT.oz]);
+/** Draw in face space (slot `face`), stretching vertically with the head so lower-face parts reach nose, mouth and chin. */
+export const onFace = (k: Kit): Kit => stretched(k, [1, HEAD_FIT.sy, 1]);
+/** Skull centre and depth scale as seen from the `face` slot (for straps and face plates that wrap the head). */
+export const FACE_SKULL = { centre: [0, 0.14, -1.4] as V3, zs: 1.385 };

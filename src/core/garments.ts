@@ -10,6 +10,7 @@ import type { CharacterSpec } from './spec';
 import type { Metrics } from './skeleton';
 import { MeshBuilder, Part, Ring, Weights, cropRings, offsetRing, chainWeights } from './loft';
 import { BodyParts, partSegments, styleExponent } from './body';
+import type { SurfaceGarment } from './mh/surface';
 
 const X = new THREE.Vector3(1, 0, 0);
 const Z = new THREE.Vector3(0, 0, 1);
@@ -43,8 +44,13 @@ interface ShellOpts {
   mask?: (t: number, cu: number, sv: number) => boolean;
 }
 
+/** surface garments hug a real body, so they can be much thinner than loft shells */
+const SURFACE_THICKNESS = 0.4;
+
 export class GarmentCtx {
   readonly unit: number;
+  /** set for sculpted bodies: body-hugging shells are built from the base mesh */
+  surface?: SurfaceGarment;
   constructor(
     public mb: MeshBuilder,
     public P: BodyParts,
@@ -67,6 +73,11 @@ export class GarmentCtx {
   /** Offset copy of a body part. `off` is in cm-ish units (see `unit`). */
   shell(part: Part | undefined, off: number, colorKey: string, o: ShellOpts = {}) {
     if (!part) return;
+    if (this.surface?.accepts(part)) {
+      // sculpted body: cut the garment out of the body's own surface instead
+      this.surface.shell(part, off * this.unit * SURFACE_THICKNESS, this.color(colorKey), o.from, o.to, o.grow);
+      return;
+    }
     const from = o.from ?? 0;
     const to = o.to ?? 1;
     const d = off * this.unit;
@@ -123,6 +134,10 @@ export class GarmentCtx {
     const d = off * this.unit;
     const torsoH = M.neckY - M.U;
     const yTop = M.U + fTop * torsoH;
+    if (this.surface) {
+      this.surface.skirt(yTop, hemY, d * SURFACE_THICKNESS, flare, this.color(colorKey), !!o.openFront);
+      return;
+    }
     const n = Math.max(4, Math.round(9 * this.spec.style.detail));
     const kneeY = M.U - M.thighLen;
     const rings: Ring[] = [];
@@ -472,6 +487,10 @@ export const GARMENTS: GarmentDef[] = [
 ];
 
 function sole(g: GarmentCtx, off: number) {
+  if (g.surface) {
+    g.surface.sole(g.color('sole'));
+    return;
+  }
   // a slab under the foot: reuse the foot rings, squashed to the ground
   for (const part of [g.P.footL, g.P.footR]) {
     const d = off * g.unit;

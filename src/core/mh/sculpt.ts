@@ -409,7 +409,7 @@ function measure(spec: CharacterSpec, data: MHData, pos: Float32Array, J: Record
     handW: handBox.max.z - handBox.min.z,
     handT: (handBox.max.y - handBox.min.y) * 0.6,
     r: {
-      neck: radius(bones('Neck', 'Head'), 'y', (J.Neck.y + J.Head.y) / 2, J.Neck, slab),
+      neck: radius(bones('Neck'), 'y', J.Neck.y + (J.Head.y - J.Neck.y) * 0.4, J.Neck, slab),
       delt: armR(0.1), upperArm: armR(0.25), elbow: armR(0.5), forearm: armR(0.62), wrist: armR(0.96),
       thighTop: legR(0.12), thigh: legR(0.25), knee: legR(0.5), calf: legR(0.66), ankle: legR(0.95),
       hipsW: hipsM[0], hipsD: hipsM[1], waistW: waistM[0], waistD: waistM[1], chestW: chestM[0], chestD: chestM[1],
@@ -554,7 +554,7 @@ function targetMask(d: MHData, names: string[], floor = 0.15): Float32Array {
 const maskCache = new WeakMap<MHData, Record<string, Float32Array>>();
 
 /** The skin (+ eyes) as one skinned, vertex-coloured geometry. */
-export function buildSculptBody(sc: Sculpt, spec: CharacterSpec, boneIndex: Record<string, number>): THREE.BufferGeometry {
+export function buildSculptBody(sc: Sculpt, spec: CharacterSpec, boneIndex: Record<string, number>, hidden?: Float32Array): THREE.BufferGeometry {
   const d = sc.data;
   let masks = maskCache.get(d);
   if (!masks) {
@@ -565,7 +565,8 @@ export function buildSculptBody(sc: Sculpt, spec: CharacterSpec, boneIndex: Reco
   const lip = skin.clone().lerp(new THREE.Color(spec.colors.mouth), 0.6);
   const tmp = new THREE.Color();
   const geo = new Geo();
-  addGroup(geo, sc, 'body', boneIndex, (v) => tmp.copy(skin).lerp(lip, masks!.lips[v]));
+  const keep = hidden ? (a: number, b: number, c: number, e: number) => !(hidden[a] > 0 && hidden[b] > 0 && hidden[c] > 0 && hidden[e] > 0) : undefined;
+  addGroup(geo, sc, 'body', boneIndex, (v) => tmp.copy(skin).lerp(lip, masks!.lips[v]), keep);
   const iris = new THREE.Color(spec.colors.eyes);
   for (const g of ['eyeL', 'eyeR']) {
     const bb = groupBox(sc, g);
