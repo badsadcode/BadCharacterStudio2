@@ -1,0 +1,26 @@
+{
+  "name": "bad-character-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Procedural game-ready humanoid character generator with GLB export",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "generate": "tsx cli/generate.ts",
+    "test": "tsx cli/selftest.ts"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
