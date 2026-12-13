@@ -258,9 +258,9 @@ export const ARMOR_ITEMS: ItemDef[] = [
     tags: ['jewellery', 'magic', 'necklace'],
     build: (k) => {
       // chain: round the back of the neck, over the collar bones, down to the sternum
-      k.tube([[0, -0.01, -0.062], [0.05, -0.012, -0.04], [0.064, -0.03, 0.012], [0.05, -0.07, 0.07], [0, -0.13, 0.102], [-0.05, -0.07, 0.07], [-0.064, -0.03, 0.012], [-0.05, -0.012, -0.04]], 0.004, { color: 'metal', kind: 'metal', closed: true, seg: 6 });
-      k.cyl(0.024, 0.024, 0.008, { color: 'metal', kind: 'metal', at: [0, -0.15, 0.108], rot: [78, 0, 0], seg: 8 });
-      k.sphere(0.015, { color: 'gem', kind: 'glow', at: [0, -0.15, 0.113], scale: [1, 1, 0.6], seg: 6 });
+      k.tube([[0, 0.0, -0.075], [0.06, -0.008, -0.045], [0.076, -0.035, 0.02], [0.05, -0.09, 0.094], [0, -0.145, 0.124], [-0.05, -0.09, 0.094], [-0.076, -0.035, 0.02], [-0.06, -0.008, -0.045]], 0.004, { color: 'metal', kind: 'metal', closed: true, seg: 6 });
+      k.cyl(0.024, 0.024, 0.008, { color: 'metal', kind: 'metal', at: [0, -0.165, 0.132], rot: [72, 0, 0], seg: 8 });
+      k.sphere(0.015, { color: 'gem', kind: 'glow', at: [0, -0.165, 0.137], scale: [1, 1, 0.6], seg: 6 });
     },
   },
   {
@@ -305,8 +305,8 @@ export const ARMOR_ITEMS: ItemDef[] = [
       k.extrude([[-0.02, 0.012], [0.02, 0.012], [0.013, -0.022], [-0.013, -0.022]], 0.018, { at: [0, -0.035, 0.076], rot: [-12, 0, 0], shade: -0.15 });
       // the blade slopes out over the collar bones, then hangs down the chest
       k.extrude([[-0.014, 0], [0.014, 0], [0.02, -0.13], [-0.02, -0.13]], 0.008, { at: [0, -0.05, 0.08], rot: [-21, 0, 0] });
-      k.extrude([[-0.02, 0], [0.02, 0], [0.03, -0.17], [0, -0.21], [-0.03, -0.17]], 0.008, { at: [0, -0.17, 0.126], rot: [1, 0, 0] });
-      for (let i = 0; i < 3; i++) k.box([0.036 + i * 0.008, 0.012, 0.009], { color: 'stripe', at: [0, -0.2 - i * 0.055, 0.127], rot: [1, 0, 28] });
+      k.extrude([[-0.02, 0], [0.02, 0], [0.03, -0.17], [0, -0.21], [-0.03, -0.17]], 0.008, { at: [0, -0.168, 0.128], rot: [-7, 0, 0] });
+      for (let i = 0; i < 3; i++) k.box([0.036 + i * 0.008, 0.012, 0.009], { color: 'stripe', at: [0, -0.2 - i * 0.055, 0.133 + i * 0.0068], rot: [-7, 0, 28] });
     },
   },
   {
@@ -318,12 +318,12 @@ export const ARMOR_ITEMS: ItemDef[] = [
     tags: ['punk', 'goth', 'raider'],
     build: (k) => {
       const c: V3 = [0, 0.035, 0.004];
-      k.cyl(0.062, 0.064, 0.036, { at: c, rot: [8, 0, 0], seg: 12 });
+      k.cyl(0.068, 0.07, 0.036, { at: c, rot: [8, 0, 0], seg: 12 });
       for (let i = 0; i < 8; i++) {
-        const p = polar(0.06, i * 45 + 22.5, 90, c);
+        const p = polar(0.066, i * 45 + 22.5, 90, c);
         k.cone(0.01, 0.03, { color: 'metal', kind: 'metal', seg: 5, at: p.at, rot: p.rot });
       }
-      k.box([0.02, 0.026, 0.01], { color: 'metal', kind: 'metal', at: [0, 0.027, 0.068] });
+      k.box([0.02, 0.026, 0.01], { color: 'metal', kind: 'metal', at: [0, 0.027, 0.074] });
     },
   },
 ];
