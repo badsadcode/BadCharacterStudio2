@@ -192,6 +192,14 @@ export class Kit {
       if (kind === 'glow') {
         // glTF has no "emissive = vertex colour"; keep white emissive * vertex colour look
         mat.emissiveIntensity = 0.6;
+        // three.js adds emissive on top of the vertex colour instead of tinting it, which washes
+        // every glow colour out to near-white; tint the emissive term by the vertex colour.
+        mat.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <emissivemap_fragment>',
+            '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb;',
+          );
+        };
       }
       const mesh = new THREE.Mesh(geo, mat);
       mesh.name = kind;

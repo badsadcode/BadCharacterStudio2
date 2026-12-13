@@ -135,3 +135,38 @@ export function sub(k: Draw, rot: V3 = [0, 0, 0], at: V3 = [0, 0, 0], scale = 1)
   };
   return self;
 }
+
+/**
+ * View for things CARRIED by a top handle (bucket, lantern, briefcase...).
+ * A relaxed arm hangs with the knuckles (+Z) pointing at the ground, so the
+ * item hangs along +Z. Inside this view: +Y is the item's own up, the origin
+ * is the top of the handle, and the handle bar must run along local Z (the
+ * axis of the fist).
+ */
+export const carried = (k: Draw): Draw => sub(k, [-90, 0, 0]);
+
+/* ------------------------------------------------------------ head shells */
+
+export interface ShellOpts extends PartOpts {
+  /** half-angle (degrees) of an opening centred on +Z (the face); 0 = closed all round */
+  open?: number;
+  /** centre the opening on this yaw instead (degrees, 0 = +Z, 90 = +X) */
+  openAt?: number;
+}
+
+/**
+ * Lathe a [radius, y] profile like `k.lathe`, but optionally leave a wedge
+ * open (helmet face openings, hoods, half shells). List the profile bottom →
+ * top for an outward-facing surface.
+ */
+export function shell(k: Pick<Kit, 'add'>, profile: P2[], o: ShellOpts = {}) {
+  const D = Math.PI / 180;
+  const open = (o.open ?? 0) * D;
+  const g = new THREE.LatheGeometry(
+    profile.map(([r, y]) => new THREE.Vector2(Math.max(0, r), y)),
+    o.seg ?? 14,
+    (o.openAt ?? 0) * D + open,
+    Math.PI * 2 - open * 2,
+  );
+  return k.add(g, o);
+}

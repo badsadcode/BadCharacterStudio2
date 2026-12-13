@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { CharacterSpec, cloneSpec } from './spec';
 import { buildCharacter } from './build';
+import { loadBodyData } from './mh/data';
 import { ALL_CLIPS, bakeClip } from './anim';
 
 export interface ExportResult {
@@ -28,6 +29,7 @@ export function bakeClips(spec: CharacterSpec, built: ReturnType<typeof buildCha
 }
 
 export async function exportGLB(input: CharacterSpec): Promise<ExportResult> {
+  if (input.style?.body !== 'primitive') await loadBodyData();
   const spec = cloneSpec(input);
   if (!spec.export.includeAttachments) spec.attachments = [];
   const built = buildCharacter(spec);

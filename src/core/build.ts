@@ -12,6 +12,8 @@ import { ITEM_BY_ID, buildItem } from './items';
 import { getAsset } from './assets';
 import { buildHair } from './hair';
 import { GARMENT_BY_ID, GarmentCtx } from './garments';
+import { bodyData } from './mh/data';
+import { sculptBody, buildSculptBody } from './mh/sculpt';
 
 export interface BuiltCharacter {
   spec: CharacterSpec;
@@ -29,8 +31,14 @@ export interface BuiltCharacter {
 }
 
 export function buildCharacter(spec: CharacterSpec): BuiltCharacter {
-  const M = computeMetrics(spec);
-  const rig = buildRig(M);
+  // the sculpted engine needs its base mesh (loadBodyData()); until that has
+  // arrived — or for toy styles — the primitive loft engine builds the body
+  const data = spec.style.body === 'sculpted' ? bodyData() : null;
+  const sculpt = data ? sculptBody(spec, data) : null;
+  const M = sculpt ? sculpt.metrics : computeMetrics(spec);
+  const rig = sculpt ? buildRig(M, sculpt.defs) : buildRig(M);
+  if (sculpt) rig.fingers = sculpt.fingers;
+  // lofted proxy of the body: garments, hair and slots are fitted to it
   const P = buildBodyParts(M, spec);
   const root = new THREE.Group();
   root.name = spec.name || 'Character';
@@ -39,7 +47,9 @@ export function buildCharacter(spec: CharacterSpec): BuiltCharacter {
 
   const addMesh = (name: string, mb: MeshBuilder, mat: THREE.MeshStandardMaterialParameters) => {
     if (mb.isEmpty) return;
-    const geo = mb.toGeometry(rig.index, spec.style.faceted);
+    addGeometry(name, mb.toGeometry(rig.index, spec.style.faceted), mat);
+  };
+  const addGeometry = (name: string, geo: THREE.BufferGeometry, mat: THREE.MeshStandardMaterialParameters) => {
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...mat });
     material.name = name;
     const mesh = new THREE.SkinnedMesh(geo, material);
@@ -52,9 +62,14 @@ export function buildCharacter(spec: CharacterSpec): BuiltCharacter {
     meshes.push(mesh);
   };
 
-  const body = new MeshBuilder();
-  buildBodyMesh(body, P, M, spec);
-  addMesh('Body', body, { roughness: spec.colors.roughness, metalness: spec.colors.metalness });
+  const skinMat = { roughness: spec.colors.roughness, metalness: spec.colors.metalness };
+  if (sculpt) {
+    addGeometry('Body', buildSculptBody(sculpt, spec, rig.index), skinMat);
+  } else {
+    const body = new MeshBuilder();
+    buildBodyMesh(body, P, M, spec);
+    addMesh('Body', body, skinMat);
+  }
 
   const hair = new MeshBuilder();
   buildHair(hair, P, M, spec);

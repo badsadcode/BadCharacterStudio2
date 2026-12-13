@@ -8,6 +8,7 @@ import {
   defaultSpec, normalizeSpec, cloneSpec, PartialSpec, AttachmentInstance,
 } from '../core/spec';
 import { buildCharacter } from '../core/build';
+import { loadBodyData } from '../core/mh/data';
 import { ALL_CLIPS, CLIP_CATEGORIES } from '../core/anim';
 import { GARMENTS, GARMENT_BY_ID, GARMENT_LAYERS } from '../core/garments';
 import { ITEMS, ITEM_BY_ID } from '../core/items';
@@ -130,6 +131,7 @@ export class App {
 
   private async rebuildNow() {
     if (Object.keys(this.spec.assets).length) await ensureAssets(this.spec);
+    if (this.spec.style.body === 'sculpted') await loadBodyData();
     const built = buildCharacter(this.spec);
     this.viewport.setCharacter(built);
     this.viewport.select(this.selectedAtt);

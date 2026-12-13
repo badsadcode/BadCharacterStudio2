@@ -35,6 +35,8 @@ export const BODY_PARAMS: ParamDef[] = [
   p('Overall', 'height', 'Height (m)', 0.6, 2.8, 1.78, 'Total standing height in metres'),
   p('Overall', 'muscle', 'Muscle', 0, 1, 0.3),
   p('Overall', 'weight', 'Body fat', 0, 1, 0.15),
+  p('Overall', 'gender', 'Masculine / feminine', 0, 1, 0.25, 'Sculpted body only: 0 = masculine build, 1 = feminine build'),
+  p('Overall', 'age', 'Age', -1, 1, 0, 'Sculpted body only: -1 = child, 0 = young adult, 1 = old'),
   p('Overall', 'bulk', 'Frame bulk', 0.7, 1.5, 1, 'Scales every girth at once'),
 
   p('Head', 'headSize', 'Head size', 0.7, 2.4, 1),
@@ -90,6 +92,8 @@ export const HAIR_TYPES = [
 export const BEARD_TYPES = ['none', 'stubble', 'goatee', 'full', 'long', 'mustache'] as const;
 export const FACE_TYPES = ['full', 'dots', 'visor', 'none'] as const;
 
+export const BODY_ENGINES = ['sculpted', 'primitive'] as const;
+
 export interface StyleSpec {
   /** Radial segments of every limb. 4 = blocky, 6-8 = low poly, 12+ = smooth. */
   segments: number;
@@ -100,6 +104,12 @@ export interface StyleSpec {
   /** Multiplier on the number of rings along each limb. */
   detail: number;
   face: (typeof FACE_TYPES)[number];
+  /**
+   * Which body generator to use.
+   *  - 'sculpted'  : the anatomical base mesh (MakeHuman, CC0) + morph targets
+   *  - 'primitive' : lofted tubes — for blocky / low-poly / toy styles
+   */
+  body: (typeof BODY_ENGINES)[number];
 }
 
 export interface FeatureSpec {
@@ -160,6 +170,8 @@ export interface CharacterSpec {
   version: 1;
   name: string;
   body: Record<string, number>;
+  /** fine sculpting: signed weights of morph sliders / raw target names (sculpted body only) */
+  morphs: Record<string, number>;
   style: StyleSpec;
   features: FeatureSpec;
   colors: ColorSpec;
@@ -180,7 +192,8 @@ export function defaultSpec(): CharacterSpec {
     version: 1,
     name: 'Character',
     body: defaultBody(),
-    style: { segments: 16, squareness: 0, faceted: false, detail: 1, face: 'full' },
+    morphs: {},
+    style: { segments: 16, squareness: 0, faceted: false, detail: 1, face: 'full', body: 'sculpted' },
     features: { ears: 'round', horns: 'none', tail: 'none', hair: 'short', beard: 'none' },
     colors: {
       skin: '#d9a47e',
@@ -216,6 +229,11 @@ export function normalizeSpec(input: PartialSpec | undefined | null): CharacterS
     const v = src.body?.[d.id];
     if (typeof v === 'number' && isFinite(v)) out.body[d.id] = clamp(v, d.min, d.max);
   }
+  if (src.morphs && typeof src.morphs === 'object') {
+    for (const [k, v] of Object.entries(src.morphs)) {
+      if (typeof v === 'number' && isFinite(v) && v !== 0 && /^[\w-]{1,80}$/.test(k)) out.morphs[k] = clamp(v, -4, 4);
+    }
+  }
   if (src.style) {
     const s = src.style;
     if (typeof s.segments === 'number') out.style.segments = Math.round(clamp(s.segments, 4, 32));
@@ -223,6 +241,7 @@ export function normalizeSpec(input: PartialSpec | undefined | null): CharacterS
     if (typeof s.faceted === 'boolean') out.style.faceted = s.faceted;
     if (typeof s.detail === 'number') out.style.detail = clamp(s.detail, 0.4, 2);
     if (FACE_TYPES.includes(s.face)) out.style.face = s.face;
+    if (BODY_ENGINES.includes(s.body)) out.style.body = s.body;
   }
   if (src.features) {
     const f = src.features;

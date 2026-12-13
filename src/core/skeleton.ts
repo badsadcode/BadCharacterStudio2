@@ -242,10 +242,11 @@ export interface Rig {
   rest: Record<string, THREE.Vector3>;
   skeleton: THREE.Skeleton;
   root: THREE.Bone;
+  /** articulated fingers (sculpted body): curl axis + degrees at full grip, per side */
+  fingers?: Record<'Left' | 'Right', { name: string; axis: THREE.Vector3; deg: number }[]>;
 }
 
-export function buildRig(M: Metrics): Rig {
-  const defs = buildBoneDefs(M);
+export function buildRig(M: Metrics, defs: BoneDef[] = buildBoneDefs(M)): Rig {
   const byName: Record<string, THREE.Bone> = {};
   const index: Record<string, number> = {};
   const rest: Record<string, THREE.Vector3> = {};
@@ -267,5 +268,15 @@ export function buildRig(M: Metrics): Rig {
   const root = byName.Root;
   root.updateMatrixWorld(true);
   const skeleton = new THREE.Skeleton(bones);
+  // the loft generators skin to mitten-hand bones; map them onto real fingers
+  for (const side of ['Left', 'Right']) {
+    const alias = { Fingers1: 'MiddleProximal', Fingers2: 'MiddleIntermediate', Thumb: 'ThumbProximal' };
+    for (const [a, b] of Object.entries(alias)) {
+      if (index[side + a] === undefined && index[side + b] !== undefined) {
+        index[side + a] = index[side + b];
+        rest[side + a] = rest[side + b];
+      }
+    }
+  }
   return { defs, bones, byName, index, rest, skeleton, root };
 }

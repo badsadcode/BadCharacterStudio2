@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { defaultSpec, normalizeSpec } from './core/spec';
 import { buildCharacter } from './core/build';
+import { loadBodyData } from './core/mh/data';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
@@ -19,6 +20,7 @@ const sun = new THREE.DirectionalLight('#fff', 2.2);
 sun.position.set(2, 4, 3);
 scene.add(sun);
 scene.add(new THREE.GridHelper(6, 12, '#555', '#3a3d45'));
+await loadBodyData();
 let built = buildCharacter(defaultSpec());
 scene.add(built.root);
 (window as any).dbg = {

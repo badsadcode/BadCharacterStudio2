@@ -7,7 +7,7 @@
 import type { ItemDef, SlotFit } from '../kit';
 import { sub, arcXY, P2 } from './_shared';
 
-const TILT = 60;
+const TILT = 80;
 const upright = (k: Parameters<ItemDef['build']>[0], drop = 0) => sub(k, [0, 0, TILT], [Math.sin((TILT * Math.PI) / 180) * drop, -Math.cos((TILT * Math.PI) / 180) * drop, 0]);
 /** stowed on the back, upright again */
 const onBack = (y = 0, out = 0.03): SlotFit => ({ pos: [0, y, out], rot: [0, 0, -TILT] });

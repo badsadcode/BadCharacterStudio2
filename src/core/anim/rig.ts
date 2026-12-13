@@ -277,9 +277,13 @@ export function solvePose(input: Pose, M: Metrics, rig: Rig, opts: SolveOptions 
     const r = p['h' + k + 'r'];
     local[`${side}Hand`] = qAxis(_x, s * r[0]).multiply(qAxis(_z, -s * r[1])).multiply(qAxis(_y, s * r[2]));
     const grip = Math.max(p['g' + k][0], (k === 'L' ? opts.gripL : opts.gripR) ?? 0);
-    local[`${side}Fingers1`] = qAxis(_z, -s * grip * 80);
-    local[`${side}Fingers2`] = qAxis(_z, -s * grip * 85);
-    local[`${side}Thumb`] = qAxis(_y, -s * grip * 30).multiply(qAxis(_x, s * grip * 35));
+    if (rig.fingers) {
+      for (const f of rig.fingers[side]) local[f.name] = qAxis(f.axis, grip * f.deg);
+    } else {
+      local[`${side}Fingers1`] = qAxis(_z, -s * grip * 80);
+      local[`${side}Fingers2`] = qAxis(_z, -s * grip * 85);
+      local[`${side}Thumb`] = qAxis(_y, -s * grip * 30).multiply(qAxis(_x, s * grip * 35));
+    }
   }
 
   // ------------------------------------------------------------- tail
